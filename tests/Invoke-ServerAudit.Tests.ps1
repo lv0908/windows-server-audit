@@ -48,7 +48,8 @@ Describe 'Invoke-ServerAudit' {
 
         It 'uses remoting for localhost when a credential is given' {
             $cred = New-Object System.Management.Automation.PSCredential('admin', (New-Object System.Security.SecureString))
-            $null = Invoke-ServerAudit -ComputerName localhost -Credential $cred
+            $server = 'localhost'
+            $null = Invoke-ServerAudit -ComputerName $server -Credential $cred
             Should -Invoke -ModuleName WindowsServerAudit Invoke-Command -Times 1 -ParameterFilter { $Credential.UserName -eq 'admin' }
             Should -Invoke -ModuleName WindowsServerAudit Invoke-WsaCollector -Times 0
         }
@@ -60,7 +61,9 @@ Describe 'Invoke-ServerAudit' {
             Mock -ModuleName WindowsServerAudit Invoke-Command {
                 foreach ($name in $ComputerName) {
                     if ($name -eq 'down01') {
-                        Write-Error -Message '[down01] Connecting to remote server down01 failed: WinRM cannot complete the operation.' -TargetObject 'down01'
+                        # What Invoke-Command puts on the error stream for a server it cannot reach.
+                        $exception = New-Object System.Exception('[down01] Connecting to remote server down01 failed: WinRM cannot complete the operation.')
+                        New-Object System.Management.Automation.ErrorRecord($exception, 'PSSessionStateBroken', 'OpenError', $name)
                         continue
                     }
                     $raw = Get-TestRaw -Name $name.ToUpper()
@@ -71,24 +74,35 @@ Describe 'Invoke-ServerAudit' {
         }
 
         It 'sends every remote server in one Invoke-Command call' {
-            $null = Invoke-ServerAudit -ComputerName 'app01', 'app02' -ThrottleLimit 8
+            $servers = 'app01', 'app02'
+            $null = Invoke-ServerAudit -ComputerName $servers -ThrottleLimit 8
             Should -Invoke -ModuleName WindowsServerAudit Invoke-Command -Times 1 -Exactly -ParameterFilter {
                 ($ComputerName -join ',') -eq 'app01,app02' -and $ThrottleLimit -eq 8 -and $ScriptBlock -is [scriptblock]
             }
         }
 
         It 'returns findings in the order the servers were given' {
-            $f = @(Invoke-ServerAudit -ComputerName 'app02', 'app01')
+            $servers = 'app02', 'app01'
+            $f = @(Invoke-ServerAudit -ComputerName $servers)
             $f.ComputerName | Should -Be @('app02', 'app01')
         }
 
         It 'reports a server that cannot be reached as a Connection error' {
-            $f = @(Invoke-ServerAudit -ComputerName 'app01', 'down01' -ErrorAction SilentlyContinue 2>$null)
+            $servers = 'app01', 'down01'
+            $f = @(Invoke-ServerAudit -ComputerName $servers)
             $f.Count | Should -Be 2
             $down = $f | Where-Object ComputerName -eq 'down01'
             $down.Check | Should -Be 'Connection'
             $down.Status | Should -Be 'Error'
             $down.Detail | Should -BeLike '*WinRM cannot complete the operation*'
+        }
+
+        It 'carries on past an unreachable server under -ErrorAction Stop' {
+            $servers = 'down01', 'app01'
+            $f = @(Invoke-ServerAudit -ComputerName $servers -ErrorAction Stop)
+            $f.Count | Should -Be 2
+            $f[0].Status | Should -Be 'Error'
+            $f[1].Status | Should -Be 'Pass'
         }
 
         It 'reads server names from the pipeline, including Import-Csv rows' {
@@ -98,7 +112,8 @@ Describe 'Invoke-ServerAudit' {
         }
 
         It 'sends a script block that defines the collector and calls it' {
-            $null = Invoke-ServerAudit -ComputerName 'app01'
+            $server = 'app01'
+            $null = Invoke-ServerAudit -ComputerName $server
             Should -Invoke -ModuleName WindowsServerAudit Invoke-Command -Times 1 -ParameterFilter {
                 $text = $ScriptBlock.ToString()
                 $text -match 'function Invoke-WsaCollector' -and $text.TrimEnd() -match 'Invoke-WsaCollector -Options \$Options$'

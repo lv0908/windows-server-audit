@@ -22,14 +22,14 @@ Describe 'Collectors (run on the audited server)' {
         }
 
         It 'drops services that match an exclude pattern' {
-            $result = InModuleScope WindowsServerAudit { @(Get-WsaServiceInfo -ExcludeService 'gupdate', 'clr_optimization_*') }
+            $result = @(InModuleScope WindowsServerAudit { @(Get-WsaServiceInfo -ExcludeService 'gupdate', 'clr_optimization_*') })
             $result.Count | Should -Be 1
             $result[0].Name | Should -Be 'AppPool'
             $result[0].ExitCode | Should -Be 1067
         }
 
         It 'returns every service when nothing is excluded' {
-            $result = InModuleScope WindowsServerAudit { @(Get-WsaServiceInfo) }
+            $result = @(InModuleScope WindowsServerAudit { @(Get-WsaServiceInfo) })
             $result.Count | Should -Be 3
         }
     }
@@ -44,7 +44,7 @@ Describe 'Collectors (run on the audited server)' {
         }
 
         It 'works out free space and skips disks with no size' {
-            $result = InModuleScope WindowsServerAudit { @(Get-WsaDiskInfo) }
+            $result = @(InModuleScope WindowsServerAudit { @(Get-WsaDiskInfo) })
             $result.Count | Should -Be 2
             $result[0].FreePercent | Should -Be 25
             $result[1].Drive | Should -Be 'D:'
@@ -177,7 +177,7 @@ Describe 'Collectors (run on the audited server)' {
         }
 
         It 'finds installs from services and search folders without duplicates' {
-            $result = InModuleScope WindowsServerAudit { @(Get-WsaApacheInfo -SearchPath 'D:\web') }
+            $result = @(InModuleScope WindowsServerAudit { @(Get-WsaApacheInfo -SearchPath 'D:\web') })
             $result.Count | Should -Be 2
             $result[0].Path | Should -Be 'C:\Apache24\bin\httpd.exe'
             $result[0].ServiceName | Should -Be 'Apache2.4'
@@ -186,7 +186,7 @@ Describe 'Collectors (run on the audited server)' {
         }
 
         It 'records a read error for one install and carries on' {
-            $result = InModuleScope WindowsServerAudit { @(Get-WsaApacheInfo -SearchPath 'D:\web') }
+            $result = @(InModuleScope WindowsServerAudit { @(Get-WsaApacheInfo -SearchPath 'D:\web') })
             $result[1].Version | Should -BeNullOrEmpty
             $result[1].Error | Should -Be 'Access is denied'
         }
@@ -212,14 +212,14 @@ Describe 'Collectors (run on the audited server)' {
         }
 
         It 'finds the service install and reads RELEASE-NOTES' {
-            $result = InModuleScope WindowsServerAudit { @(Get-WsaTomcatInfo -SearchPath 'D:\apps') }
+            $result = @(InModuleScope WindowsServerAudit { @(Get-WsaTomcatInfo -SearchPath 'D:\apps') })
             $result[0].Path | Should -Be $tomcatHome
             $result[0].ServiceName | Should -Be 'Tomcat9'
             $result[0].Version | Should -Be '9.0.85'
         }
 
         It 'falls back to the catalina.jar manifest' {
-            $result = InModuleScope WindowsServerAudit { @(Get-WsaTomcatInfo -SearchPath 'D:\apps') }
+            $result = @(InModuleScope WindowsServerAudit { @(Get-WsaTomcatInfo -SearchPath 'D:\apps') })
             $result.Count | Should -Be 2
             $result[1].Path | Should -Be 'D:\apps\tomcat-10'
             $result[1].Version | Should -Be '10.1.20'
@@ -231,7 +231,7 @@ Describe 'Collectors (run on the audited server)' {
             Mock -ModuleName WindowsServerAudit Get-WsaSysCertificate {
                 [pscustomobject]@{ Subject = 'CN=app01.example.com'; Thumbprint = 'AB12'; NotAfter = [datetime] '2027-01-10'; HasPrivateKey = $true }
             }
-            $result = InModuleScope WindowsServerAudit { @(Get-WsaCertificateInfo) }
+            $result = @(InModuleScope WindowsServerAudit { @(Get-WsaCertificateInfo) })
             $result.Count | Should -Be 1
             $result[0].Subject | Should -Be 'CN=app01.example.com'
             $result[0].NotAfter | Should -Be ([datetime] '2027-01-10')

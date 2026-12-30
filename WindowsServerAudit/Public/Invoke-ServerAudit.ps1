@@ -185,13 +185,17 @@ function Invoke-ServerAudit {
             ScriptBlock   = Get-WsaRemoteScriptBlock
             ArgumentList  = @(, $options)
             ThrottleLimit = $ThrottleLimit
-            ErrorAction   = 'SilentlyContinue'
-            ErrorVariable = 'remoteErrors'
+            # Continue so one unreachable server never stops the others, even
+            # when the caller runs with -ErrorAction Stop.
+            ErrorAction   = 'Continue'
         }
         if ($useCredential) { $invokeParams.Credential = $Credential }
 
-        $remoteErrors = $null
-        $rawResults = @(Invoke-Command @invokeParams)
+        # Connection errors come back on the error stream. 2>&1 keeps them
+        # with the results so each one can be matched to its server.
+        $output = @(Invoke-Command @invokeParams 2>&1)
+        $remoteErrors = @($output | Where-Object { $_ -is [System.Management.Automation.ErrorRecord] })
+        $rawResults = @($output | Where-Object { $_ -isnot [System.Management.Automation.ErrorRecord] })
 
         foreach ($name in $remote) {
             $raw = $rawResults | Where-Object { $_.PSComputerName -eq $name } | Select-Object -First 1

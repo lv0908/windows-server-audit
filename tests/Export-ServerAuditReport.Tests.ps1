@@ -5,10 +5,13 @@ BeforeAll {
     $at = [datetime] '2026-12-30T09:15:00'
     $script:Findings = InModuleScope WindowsServerAudit -Parameters @{ At = $at } {
         param($At)
-        New-WsaFinding -ComputerName 'app01' -Check 'Disk' -Status Pass -Item 'C:' -Detail '40 GB free of 100 GB (40%)' -Value 40 -CollectedAt $At
-        New-WsaFinding -ComputerName 'app01' -Check 'Services' -Status Fail -Item 'App pool (AppPool)' -Detail 'Start type Automatic, state Stopped' -CollectedAt $At
-        New-WsaFinding -ComputerName 'app02' -Check 'Certificates' -Status Warning -Item 'CN=<app02>&co' -Detail '10 days left' -Value 10 -CollectedAt $At
-        New-WsaFinding -ComputerName 'down01' -Check 'Connection' -Status Error -Detail 'WinRM cannot complete the operation'
+        $app01 = 'app01'
+        $app02 = 'app02'
+        $down01 = 'down01'
+        New-WsaFinding -ComputerName $app01 -Check 'Disk' -Status Pass -Item 'C:' -Detail '40 GB free of 100 GB (40%)' -Value 40 -CollectedAt $At
+        New-WsaFinding -ComputerName $app01 -Check 'Services' -Status Fail -Item 'App pool (AppPool)' -Detail 'Start type Automatic, state Stopped' -CollectedAt $At
+        New-WsaFinding -ComputerName $app02 -Check 'Certificates' -Status Warning -Item 'CN=<app02>&co' -Detail '10 days left' -Value 10 -CollectedAt $At
+        New-WsaFinding -ComputerName $down01 -Check 'Connection' -Status Error -Detail 'WinRM cannot complete the operation'
     }
 }
 

@@ -21,10 +21,13 @@ BeforeAll {
             CollectedAt  = $script:Now
             Results      = @([pscustomobject]@{ Check = $Check; Data = $Data; Error = $ErrorMessage })
         }
-        InModuleScope WindowsServerAudit -Parameters @{ Raw = $raw; Threshold = $Threshold; Now = $script:Now } {
-            param($Raw, $Threshold, $Now)
-            @(ConvertTo-WsaFinding -Raw $Raw -ComputerName 'srv01.example.com' -Threshold $Threshold -Now $Now)
+        $findings = InModuleScope WindowsServerAudit -Parameters @{ Raw = $raw; Threshold = $Threshold; Now = $script:Now; Name = 'srv01.example.com' } {
+            param($Raw, $Threshold, $Now, $Name)
+            ConvertTo-WsaFinding -Raw $Raw -ComputerName $Name -Threshold $Threshold -Now $Now
         }
+        # The comma keeps a single finding as an array, which Windows
+        # PowerShell 5.1 needs for .Count.
+        , @($findings)
     }
 }
 

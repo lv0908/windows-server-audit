@@ -57,7 +57,8 @@ $threshold = @{
 $findings = InModuleScope WindowsServerAudit -Parameters @{ Servers = $servers; Threshold = $threshold; Now = $now } {
     param($Servers, $Threshold, $Now)
     foreach ($raw in $Servers) { ConvertTo-WsaFinding -Raw $raw -ComputerName $raw.ComputerName -Threshold $Threshold -Now $Now }
-    New-WsaFinding -ComputerName 'app02' -Check 'Connection' -Status Error -Detail '[app02] Connecting to remote server app02 failed with the following error message : WinRM cannot complete the operation.'
+    $unreachable = 'app02'
+    New-WsaFinding -ComputerName $unreachable -Check 'Connection' -Status Error -Detail '[app02] Connecting to remote server app02 failed with the following error message : WinRM cannot complete the operation.'
 }
 
 $docs = Join-Path -Path $root -ChildPath 'docs'
