@@ -1,0 +1,4 @@
+ComputerName,Role
+web01.example.local,Apache front end
+app01.example.local,Tomcat
+app02.example.local,Tomcat

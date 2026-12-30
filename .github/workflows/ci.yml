@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  psscriptanalyzer:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run PSScriptAnalyzer
+        run: |
+          Set-PSRepository PSGallery -InstallationPolicy Trusted
+          Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
+          $results = Invoke-ScriptAnalyzer -Path . -Recurse -Settings ./PSScriptAnalyzerSettings.psd1
+          $results | Format-Table -AutoSize
+          if ($results) { throw "PSScriptAnalyzer found $(@($results).Count) issue(s)." }
+
+  pester:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # PowerShell 7 on Windows. Runs the integration tests against the runner.
+          - os: windows-latest
+            shell: pwsh
+          # Windows PowerShell 5.1, the version most servers have.
+          - os: windows-latest
+            shell: powershell
+          # Unit tests only. Checks the module loads and the mocks work off Windows.
+          - os: ubuntu-latest
+            shell: pwsh
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: $PSVersionTable
+      - name: Install Pester 5
+        run: |
+          Set-PSRepository PSGallery -InstallationPolicy Trusted
+          Install-Module Pester -MinimumVersion 5.5.0 -Scope CurrentUser -Force -SkipPublisherCheck
+      - name: Run Pester
+        run: |
+          Import-Module Pester -MinimumVersion 5.5.0
+          $config = New-PesterConfiguration
+          $config.Run.Path = 'tests'
+          $config.Run.Exit = $true
+          $config.Output.Verbosity = 'Detailed'
+          $config.TestResult.Enabled = $true
+          $config.TestResult.OutputPath = 'test-results.xml'
+          Invoke-Pester -Configuration $config
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ matrix.os }}-${{ matrix.shell }}
+          path: test-results.xml
+
+  sample-report:
+    # Runs a real audit of the Windows runner and keeps the HTML report,
+    # so every build has an example made from a live machine.
+    runs-on: windows-latest
+    needs: pester
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit the runner
+        run: |
+          Import-Module ./WindowsServerAudit/WindowsServerAudit.psd1
+          $findings = Invoke-ServerAudit
+          $findings | Format-Table -AutoSize -Wrap
+          $findings | Export-ServerAuditReport -Path ./out/runner-audit.html -Title 'GitHub Actions Windows runner'
+          $findings | Export-ServerAuditReport -Path ./out/runner-audit.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: runner-audit
+          path: out/

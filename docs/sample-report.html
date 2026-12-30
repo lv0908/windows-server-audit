@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Server audit 2026-12-30</title>
+<style>
+body { font-family: Segoe UI, Arial, sans-serif; margin: 24px; color: #1f2328; }
+h1 { font-size: 22px; margin-bottom: 4px; }
+h2 { font-size: 17px; margin-top: 28px; }
+p.meta { color: #59636e; margin-top: 0; }
+table { border-collapse: collapse; width: 100%; margin-top: 8px; font-size: 13px; }
+th, td { border: 1px solid #d1d9e0; padding: 5px 8px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+td.n { text-align: right; }
+.Fail { background: #ffebe9; color: #82071e; font-weight: 600; }
+.Error { background: #fff1e5; color: #953800; font-weight: 600; }
+.Warning { background: #fff8c5; color: #7d4e00; }
+.Info { color: #59636e; }
+.Pass { color: #116329; }
+</style>
+</head><body>
+<h1>Server audit 2026-12-30</h1>
+<p class="meta">Generated 2026-12-30 13:00. 3 server(s), 21 finding(s).</p>
+<h2>Summary</h2>
+<table><tr><th>Server</th><th>Fail</th><th>Error</th><th>Warning</th><th>Info</th><th>Pass</th></tr>
+<tr><td>web01</td><td class="n Fail">2</td><td class="n">0</td><td class="n Warning">2</td><td class="n Info">1</td><td class="n Pass">6</td></tr>
+<tr><td>app01</td><td class="n Fail">4</td><td class="n">0</td><td class="n Warning">3</td><td class="n Info">1</td><td class="n Pass">1</td></tr>
+<tr><td>app02</td><td class="n">0</td><td class="n Error">1</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
+</table>
+<h2>web01</h2>
+<table><tr><th>Status</th><th>Check</th><th>Item</th><th>Detail</th></tr>
+<tr><td class="Fail">Fail</td><td>Apache</td><td>Apache 2.4.58</td><td>Older than the minimum 2.4.62. C:\Apache24\bin\httpd.exe (service Apache2.4, Running)</td></tr>
+<tr><td class="Fail">Fail</td><td>Disk</td><td>D:</td><td>14.6 GB free of 200 GB (7.3%)</td></tr>
+<tr><td class="Warning">Warning</td><td>Certificates</td><td>CN=web01.example.local</td><td>Expires 2027-01-11 (12 days left), thumbprint 3F9A1C0E7B</td></tr>
+<tr><td class="Warning">Warning</td><td>PendingReboot</td><td></td><td>Reboot pending: Windows Update</td></tr>
+<tr><td class="Info">Info</td><td>Tomcat</td><td></td><td>No Tomcat installation found</td></tr>
+<tr><td class="Pass">Pass</td><td>Certificates</td><td></td><td>1 certificate(s) valid for more than 30 days</td></tr>
+<tr><td class="Pass">Pass</td><td>Disk</td><td>C:</td><td>31.2 GB free of 80 GB (39%)</td></tr>
+<tr><td class="Pass">Pass</td><td>Patches</td><td>Last update installed</td><td>KB5048661 installed on 2026-12-11 (19 days ago)</td></tr>
+<tr><td class="Pass">Pass</td><td>Patches</td><td>Pending updates</td><td>No updates waiting to install</td></tr>
+<tr><td class="Pass">Pass</td><td>Services</td><td></td><td>All automatic services are running</td></tr>
+<tr><td class="Pass">Pass</td><td>Uptime</td><td></td><td>19.2 days since boot at 2026-12-11 04:12. Microsoft Windows Server 2022 Standard 10.0.20348</td></tr>
+</table>
+<h2>app01</h2>
+<table><tr><th>Status</th><th>Check</th><th>Item</th><th>Detail</th></tr>
+<tr><td class="Fail">Fail</td><td>Certificates</td><td>CN=app01.example.local</td><td>Expired on 2026-12-26, thumbprint C41E77B209</td></tr>
+<tr><td class="Fail">Fail</td><td>Patches</td><td>Pending updates</td><td>2 update(s) waiting, 1 Critical or Important: KB5048654, KB5048715</td></tr>
+<tr><td class="Fail">Fail</td><td>Services</td><td>Apache Tomcat 9.0 Tomcat9 (Tomcat9)</td><td>Start type Automatic, state Stopped, exit code 1</td></tr>
+<tr><td class="Fail">Fail</td><td>Tomcat</td><td>Tomcat 9.0.85</td><td>Older than the minimum 9.0.98. C:\Program Files\Apache Software Foundation\Tomcat 9.0 (service Tomcat9, Stopped)</td></tr>
+<tr><td class="Warning">Warning</td><td>Disk</td><td>C:</td><td>21.5 GB free of 120 GB (17.9%)</td></tr>
+<tr><td class="Warning">Warning</td><td>Patches</td><td>Last update installed</td><td>KB5044281 installed on 2026-10-15 (76 days ago)</td></tr>
+<tr><td class="Warning">Warning</td><td>Uptime</td><td></td><td>104.5 days since boot at 2026-09-16 21:00. Microsoft Windows Server 2019 Standard 10.0.17763</td></tr>
+<tr><td class="Info">Info</td><td>Apache</td><td></td><td>No Apache installation found</td></tr>
+<tr><td class="Pass">Pass</td><td>PendingReboot</td><td></td><td>No reboot pending</td></tr>
+</table>
+<h2>app02</h2>
+<table><tr><th>Status</th><th>Check</th><th>Item</th><th>Detail</th></tr>
+<tr><td class="Error">Error</td><td>Connection</td><td></td><td>[app02] Connecting to remote server app02 failed with the following error message : WinRM cannot complete the operation.</td></tr>
+</table>
+</body></html>
+

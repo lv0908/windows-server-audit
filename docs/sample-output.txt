@@ -1,0 +1,23 @@
+ComputerName Check         Status  Item                                Detail
+------------ -----         ------  ----                                ------
+web01        Services      Pass                                        All automatic services are running
+web01        Disk          Pass    C:                                  31.2 GB free of 80 GB (39%)
+web01        Disk          Fail    D:                                  14.6 GB free of 200 GB (7.3%)
+web01        PendingReboot Warning                                     Reboot pending: Windows Update
+web01        Patches       Pass    Last update installed               KB5048661 installed on 2026-12-11 (19 days ago)
+web01        Patches       Pass    Pending updates                     No updates waiting to install
+web01        Uptime        Pass                                        19.2 days since boot at 2026-12-11 04:12. Microsoft Windows Server 2022 Standard 10.0.20348
+web01        Apache        Fail    Apache 2.4.58                       Older than the minimum 2.4.62. C:\Apache24\bin\httpd.exe (service Apache2.4, Running)
+web01        Tomcat        Info                                        No Tomcat installation found
+web01        Certificates  Warning CN=web01.example.local              Expires 2027-01-11 (12 days left), thumbprint 3F9A1C0E7B
+web01        Certificates  Pass                                        1 certificate(s) valid for more than 30 days
+app01        Services      Fail    Apache Tomcat 9.0 Tomcat9 (Tomcat9) Start type Automatic, state Stopped, exit code 1
+app01        Disk          Warning C:                                  21.5 GB free of 120 GB (17.9%)
+app01        PendingReboot Pass                                        No reboot pending
+app01        Patches       Warning Last update installed               KB5044281 installed on 2026-10-15 (76 days ago)
+app01        Patches       Fail    Pending updates                     2 update(s) waiting, 1 Critical or Important: KB5048654, KB5048715
+app01        Uptime        Warning                                     104.5 days since boot at 2026-09-16 21:00. Microsoft Windows Server 2019 Standard 10.0.17763
+app01        Apache        Info                                        No Apache installation found
+app01        Tomcat        Fail    Tomcat 9.0.85                       Older than the minimum 9.0.98. C:\Program Files\Apache Software Foundation\Tomcat 9.0 (service Tomcat9, Stopped)
+app01        Certificates  Fail    CN=app01.example.local              Expired on 2026-12-26, thumbprint C41E77B209
+app02        Connection    Error                                       [app02] Connecting to remote server app02 failed with the following error message : WinRM cannot complete the operation.
